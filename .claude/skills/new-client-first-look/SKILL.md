@@ -29,7 +29,7 @@ For several, list them and end with:
 
 > Each new company uses one of your LightRay reports. Which should I check?
 
-Call `check_company` (`name`, and `place` when known) only for a company the user says yes to. Any other new company, one the report suggests or one the user mentions later, is asked about first in the same way. If no one can reply, as in a scheduled run, start a report only when the request itself names that company.
+Call `search_company` (`name`, and `place` when known) to find a company: it starts nothing and uses none of the user's reports. Call `run_report` with the company's `pick` only for a company the user says yes to. Any other new company, one the report suggests or one the user mentions later, is asked about first in the same way. If no one can reply, as in a scheduled run, start a report only when the request itself names that company.
 
 ## 4. Act on what LightRay returns
 
@@ -37,7 +37,7 @@ Each result has a `status`:
 
 - `ready`: the report. Write the first look.
 - `building`: the report is on its way. Pass on its `message` and the `link`. Call `get_report` for it again only when the user asks, or after `check_again_minutes` at the earliest; never in a quick loop.
-- `choose`: several companies match. Show the `choices` (name, place, registration number where given), ask which one, then call `check_company` with the same `name` and that `choice` token.
+- `matches`: the companies that carry the name; no report has started. If the one match is plainly the company the user said yes to, call `run_report` with its `pick`. Otherwise show the `matches` (name, place, registration number where given), ask which one, then call `run_report` with its `pick`.
 - `stored`: LightRay has a recent report on the company. Ask the user what its `message` says to ask, then act on the answer.
 - `several`: the words named more than one company. Ask which to check; each is a new report.
 - `limit` or `paused`: pass on LightRay's `message`, and start no more reports.

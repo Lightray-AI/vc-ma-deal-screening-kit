@@ -17,7 +17,7 @@ One short brief per meeting on the outside companies in it, from LightRay's repo
 
 ## 2. Reuse the reports the user has
 
-Call LightRay's `list_reports` with `limit` 20. A company whose report there is `ready` or `building` is already the user's, and reading it uses none of their reports: call `get_report` with its `report_id`, never `check_company`. Count a report as the same company only when the names match apart from case and legal form (Ltd, Limited, LLC, Inc); if unsure, ask.
+Call LightRay's `list_reports` with `limit` 20. A company whose report there is `ready` or `building` is already the user's, and reading it uses none of their reports: call `get_report` with its `report_id`, never `run_report`. Count a report as the same company only when the names match apart from case and legal form (Ltd, Limited, LLC, Inc); if unsure, ask.
 
 If LightRay's tools are not available, ask the user to connect LightRay (https://app.lightray.ai/mcp), and stop. If LightRay asks them to sign in, wait for them, then go on.
 
@@ -27,7 +27,7 @@ If every company is already in the user's reports, skip this step. Otherwise, in
 
 > Each new company uses one of your LightRay reports. Which should I check?
 
-Call `check_company` (`name`, and `place` when known) only for the companies the user picks in their reply. Any other new company, one the report suggests or one the user mentions later, is asked about first in the same way.
+Call `search_company` (`name`, and `place` when known) to find a company: it starts nothing and uses none of the user's reports. Call `run_report` with the company's `pick` only for the companies the user picks in their reply. Any other new company, one the report suggests or one the user mentions later, is asked about first in the same way.
 
 If no one can reply, as in a scheduled run, start no report the request does not name. Write the brief from the user's own reports, and list the new companies for the user to pick later.
 
@@ -37,7 +37,7 @@ Each result has a `status`:
 
 - `ready`: the report. Write its brief.
 - `building`: the report is on its way. Pass on its `message` and the `link`. Call `get_report` for it again only when the user asks, or after `check_again_minutes` at the earliest; never in a quick loop.
-- `choose`: several companies match. Show the `choices` (name, place, registration number where given), ask which one, then call `check_company` with the same `name` and that `choice` token.
+- `matches`: the companies that carry the name; no report has started. If the one match is plainly the company the user said yes to, call `run_report` with its `pick`. Otherwise show the `matches` (name, place, registration number where given), ask which one, then call `run_report` with its `pick`.
 - `stored`: LightRay has a recent report on the company. Ask the user what its `message` says to ask, then act on the answer.
 - `several`: the words named more than one company. Ask which to check; each is a new report.
 - `limit` or `paused`: pass on LightRay's `message`, and start no more reports in this brief.
